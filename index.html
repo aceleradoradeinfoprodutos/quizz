@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Funil Quiz</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0d0d0d;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+:root{--acc:#7F77DD}
+#app{width:100%;max-width:480px}
+.card{background:#161616;border-radius:16px;overflow:hidden;border:0.5px solid rgba(255,255,255,.08)}
+
+/* HERO */
+.hero-wrap{padding:32px 26px;text-align:center}
+.htag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 14px;border-radius:20px;margin-bottom:16px}
+.hheadline{font-size:clamp(20px,5vw,28px);font-weight:800;line-height:1.25;color:#fff;margin-bottom:10px;white-space:pre-line}
+.hsub{font-size:14px;color:#888;line-height:1.7;margin-bottom:16px}
+.event-info{background:rgba(255,255,255,.03);border:0.5px solid rgba(255,255,255,.08);border-radius:10px;padding:12px 14px;margin-bottom:20px;text-align:left}
+.ei-row{display:flex;align-items:flex-start;gap:9px;padding:6px 0;font-size:13px;color:#aaa;border-bottom:0.5px solid rgba(255,255,255,.05)}
+.ei-row:last-child{border-bottom:none}
+.ei-icon{font-size:14px;flex-shrink:0}
+.hcta{padding:13px 30px;border-radius:10px;font-size:15px;font-weight:700;border:none;cursor:pointer;font-family:inherit;color:#fff;background:var(--acc)}
+.hcta:hover{opacity:.9}
+.hproof{margin-top:14px;font-size:12px;color:#444}
+
+/* PROGRESS */
+.prog{height:3px;background:rgba(255,255,255,.06)}
+.pbar{height:100%;border-radius:2px;transition:width .3s;background:var(--acc)}
+
+/* QUESTION */
+.qwrap{padding:20px 24px}
+.qtext{font-size:15px;font-weight:700;color:#fff;margin-bottom:14px;line-height:1.4}
+.opt{display:block;width:100%;text-align:left;padding:11px 16px;margin-bottom:9px;border-radius:10px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);cursor:pointer;font-size:14px;font-family:inherit;color:#ccc;transition:all .15s}
+.opt:hover{border-color:var(--acc);background:rgba(127,119,221,.12);color:var(--acc)}
+.nav{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;padding-top:14px;border-top:0.5px solid rgba(255,255,255,.06)}
+.btn-m{padding:10px 20px;border-radius:9px;border:none;background:var(--acc);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-m:hover{opacity:.9}
+.btn-b{padding:10px 14px;border-radius:9px;border:1px solid rgba(255,255,255,.1);background:none;color:#666;font-size:14px;cursor:pointer;font-family:inherit}
+.btn-b:hover{background:rgba(255,255,255,.05);color:#aaa}
+
+/* VSL */
+.vsl-wrap{padding:18px 22px}
+.vsl-frame{width:100%;aspect-ratio:16/9;border-radius:10px;background:#111;overflow:hidden;margin-bottom:12px;display:flex;align-items:center;justify-content:center}
+.vsl-frame iframe{width:100%;height:100%;border:none}
+.vsl-ph{font-size:48px;color:#2a2a2a}
+
+/* PROOF */
+.proof-wrap{padding:18px 22px}
+.proof-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.proof-card{background:#1a1a1a;border-radius:8px;overflow:hidden;border:0.5px solid rgba(255,255,255,.06)}
+.proof-img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.proof-img-ph{width:100%;aspect-ratio:4/3;background:#222;display:flex;align-items:center;justify-content:center;font-size:11px;color:#333}
+.proof-leg{padding:6px 8px;font-size:11px;color:#555;line-height:1.4}
+
+/* COPY */
+.copy-wrap{padding:18px 22px}
+.copy-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:10px;line-height:1.4}
+.copy-body{font-size:13px;color:#777;line-height:1.7;margin-bottom:14px}
+.checklist{list-style:none;margin-bottom:14px}
+.checklist li{padding:7px 0;font-size:13px;color:#aaa;border-bottom:0.5px solid rgba(255,255,255,.05);display:flex;align-items:center;gap:10px}
+.checklist li:before{content:'';width:16px;height:16px;border-radius:50%;background:rgba(99,153,34,.18);border:1.5px solid #639922;flex-shrink:0}
+
+/* LEAD */
+.lead-wrap{padding:18px 22px}
+.lead-title{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px}
+.lead-sub{font-size:13px;color:#555;margin-bottom:16px}
+.field{margin-bottom:13px}
+.field label{font-size:12px;color:#555;display:block;margin-bottom:4px;font-weight:600}
+.field input{width:100%;padding:11px 14px;border:1px solid rgba(255,255,255,.1);border-radius:9px;background:rgba(255,255,255,.04);font-size:14px;color:#ccc;font-family:inherit;outline:none;transition:border .15s}
+.field input:focus{border-color:var(--acc)}
+
+/* PITCH */
+.pitch-wrap{padding:18px 22px}
+.urgency{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;margin-bottom:13px}
+.countdown{background:#1a1a1a;border-radius:10px;padding:16px;text-align:center;margin-bottom:13px;border:0.5px solid rgba(255,255,255,.06)}
+.cd-label{font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.cd-nums{display:flex;justify-content:center;gap:16px}
+.cd-num{text-align:center}
+.cd-val{font-size:26px;font-weight:800;color:#fff}
+.cd-unit{font-size:9px;color:#444;text-transform:uppercase}
+.offer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.offer-card{background:#1a1a1a;border-radius:10px;padding:14px;border:1px solid rgba(255,255,255,.08);text-align:center}
+.offer-card.vip{border-color:#F59E0B;background:#120e00}
+.oc-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px}
+.oc-old{font-size:12px;text-decoration:line-through;color:#444;margin-bottom:2px}
+.oc-price{font-size:24px;font-weight:800;color:#fff;margin-bottom:10px}
+.oc-btn{width:100%;padding:10px;border-radius:9px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;color:#fff}
+.oc-btn:hover{opacity:.9}
+
+/* MENTOR */
+.mentor-wrap{padding:18px 22px;text-align:center}
+.mentor-img{width:88px;height:88px;border-radius:50%;object-fit:cover;border:2.5px solid var(--acc);margin:0 auto 12px;display:block}
+.mentor-img-ph{width:88px;height:88px;border-radius:50%;background:#1a1a1a;border:2.5px solid var(--acc);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 12px}
+.mentor-name{font-size:18px;font-weight:700;color:#fff;margin-bottom:5px}
+.mentor-bio{font-size:13px;color:#666;line-height:1.65;margin-bottom:16px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.stat-card{background:#1a1a1a;border-radius:8px;padding:12px;border:0.5px solid rgba(255,255,255,.05);text-align:center}
+.stat-val{font-size:18px;font-weight:800;color:#fff}
+.stat-label{font-size:11px;color:#444;margin-top:2px}
+.quote-box{background:#1a1a1a;border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:12px 16px;font-size:13px;color:#888;font-style:italic;line-height:1.65;text-align:left}
+
+/* IMAGE */
+.image-wrap{padding:18px 22px}
+.image-full{width:100%;border-radius:10px;display:block;margin-bottom:10px}
+.image-ph{width:100%;aspect-ratio:16/9;background:#1a1a1a;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#333;font-size:13px;margin-bottom:10px}
+
+/* INACTION */
+.ia-wrap{padding:18px 22px}
+.ia-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:14px;line-height:1.4}
+.ia-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.ia-card{background:#1a1a1a;border-radius:8px;padding:12px;text-align:center;border:0.5px solid rgba(255,255,255,.05)}
+.ia-val{font-size:18px;font-weight:800;color:#E24B4A}
+.ia-label{font-size:11px;color:#444;margin-top:2px}
+.reframe{background:rgba(127,119,221,.08);border:0.5px solid rgba(127,119,221,.25);border-radius:8px;padding:12px;font-size:13px;color:#a09de8;line-height:1.6}
+
+@media(max-width:480px){
+  body{padding:0;align-items:flex-start}
+  #app{padding:0}
+  .card{border-radius:0;min-height:100vh}
+}
+</style>
+</head>
+<body>
+<div id="app"><div class="card" id="card"></div></div>
+
+<script>
+/* ============================================================
+   CONFIGURAÇÃO DO FUNIL
+   Edite os dados abaixo para personalizar seu quiz
+   ============================================================ */
+
+const STEPS = [
+  {
+    type: "hero",
+    data: {
+      tag: "QUIZ GRATUITO",
+      headline: "Descubra qual é o seu perfil\ne o seu próximo passo",
+      sub: "Responda 5 perguntas e receba um diagnóstico personalizado — sem enrolação.",
+      cta: "Descobrir meu perfil agora →",
+      proof: "+2.400 pessoas já fizeram esse quiz",
+      accent: "#7F77DD",
+      showEvent: true,
+      eventDate: "Domingo, 12/04 · 09h às 15h",
+      eventLocal: "São Paulo — Avenida Paulista",
+      eventVagas: "Limitadas a 20 participantes",
+      eventDuration: "1 dia de imersão — sem enrolação"
+    }
+  },
+  {
+    type: "question",
+    data: {
+      question: "Qual dessas opções melhor descreve onde você está hoje?",
+      options: [
+        "Especialista com conhecimento mas sem processo de vendas",
+        "Já tentei monetizar mas não escalou",
+        "Empresário querendo estruturar nova área",
+        "Estou começando do zero"
+      ]
+    }
+  },
+  {
+    type: "question",
+    data: {
+      question: "Qual é o seu faturamento mensal médio hoje?",
+      options: [
+        "Menos de R$ 5.000",
+        "Entre R$ 5.000 e R$ 15.000",
+        "Entre R$ 15.000 e R$ 30.000",
+        "Acima de R$ 30.000"
+      ]
+    }
+  },
+  {
+    type: "question",
+    data: {
+      question: "Qual é o seu maior desafio hoje?",
+      options: [
+        "Não sei estruturar minha oferta",
+        "Tenho dificuldade em vender",
+        "Falta previsibilidade de receita",
+        "Não consigo escalar o que já funciona"
+      ]
+    }
+  },
+  {
+    type: "inaction",
+    data: {
+      title: "Enquanto você espera, o relógio corre contra você.",
+      weekly: "R$ 7.500",
+      monthly: "R$ 30.000",
+      quarterly: "R$ 90.000",
+      reframe: "Você não é o problema. O problema é a ausência de um sistema estruturado."
+    }
+  },
+  {
+    type: "vsl",
+    data: {
+      url: "",
+      title: "Veja como funciona o método",
+      desc: "Em menos de 5 minutos você vai entender por que isso é diferente de tudo que já viu."
+    }
+  },
+  {
+    type: "proof",
+    data: {
+      title: "Resultados reais de quem já passou por aqui",
+      proofs: [
+        { url: "", leg: "R$ 9.996 em vendas no primeiro mês" },
+        { url: "", leg: "Primeira mentoria vendida em 7 dias" },
+        { url: "", leg: "+R$ 20k em 30 dias de método" },
+        { url: "", leg: "Estrutura pronta em 1 dia de imersão" }
+      ]
+    }
+  },
+  {
+    type: "mentor",
+    data: {
+      name: "Nome do Mentor",
+      bio: "Fundador da empresa. Mais de 10 anos no mercado digital, formou mais de 2.000 profissionais e gerou mais de R$ 30M em resultados para seus alunos.",
+      foto: "",
+      stats: [
+        { val: "10+", label: "Anos no mercado" },
+        { val: "2.000+", label: "Alunos formados" },
+        { val: "R$ 30M+", label: "Gerados pelos alunos" },
+        { val: "60+", label: "Eventos realizados" }
+      ],
+      quote: "Eu não ensino teoria. Eu sento do seu lado e construo junto."
+    }
+  },
+  {
+    type: "capture",
+    data: {
+      title: "Quase lá! Preencha para ver seu resultado:",
+      sub: "Seus dados são 100% seguros.",
+      fields: { name: true, whatsapp: true, email: false, instagram: true }
+    }
+  },
+  {
+    type: "pitch",
+    data: {
+      urgency: "⚡ Preço sobe amanhã às 23:59 — garanta agora",
+      accent: "#7F77DD",
+      offers: [
+        {
+          label: "PADRÃO",
+          price: "R$ 97",
+          oldPrice: "R$ 197",
+          cta: "Garantir minha vaga",
+          url: "",
+          vip: false
+        },
+        {
+          label: "VIP",
+          price: "R$ 197",
+          oldPrice: "R$ 397",
+          cta: "Quero o VIP",
+          url: "",
+          vip: true
+        }
+      ]
+    }
+  }
+];
+
+/* ============================================================
+   INTEGRAÇÕES — preencha seus dados abaixo
+   ============================================================ */
+const INTEG = {
+  pixelId: "",           // ex: "1234567890"
+  webhookUrl: "",        // ex: "https://hook.n8n.io/seu-webhook"
+  webhookOn: {
+    lead: true,          // dispara ao capturar lead
+    result: false        // dispara ao ver o resultado
+  },
+  webhookData: {
+    lead: true,
+    result: true,
+    score: true,
+    utm: true
+  }
+};
+
+/* ============================================================
+   ENGINE — não precisa editar abaixo
+   ============================================================ */
+let cur = 0;
+let leadData = {};
+
+// Inicializa Pixel se configurado
+if (INTEG.pixelId) {
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+  (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', INTEG.pixelId);
+  fbq('track', 'PageView');
+}
+
+function getAcc() {
+  return STEPS.find(s => s.type === 'hero')?.data?.accent || '#7F77DD';
+}
+
+function getUtm() {
+  const p = new URLSearchParams(window.location.search);
+  const keys = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  const r = {};
+  keys.forEach(k => { if (p.get(k)) r[k] = p.get(k); });
+  return r;
+}
+
+async function sendWebhook(ld, resultName, score) {
+  if (!INTEG.webhookUrl) return;
+  const pl = {};
+  if (INTEG.webhookData.lead) pl.lead = ld;
+  if (INTEG.webhookData.result) pl.resultado = resultName;
+  if (INTEG.webhookData.score) pl.pontuacao = score;
+  if (INTEG.webhookData.utm) pl.utm = getUtm();
+  pl.timestamp = new Date().toISOString();
+  try {
+    await fetch(INTEG.webhookUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(pl)
+    });
+  } catch(e) { console.error('Webhook error:', e); }
+}
+
+function go(dir) {
+  const n = cur + dir;
+  if (n >= 0 && n < STEPS.length) {
+    cur = n;
+    render();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function navHtml() {
+  const a = getAcc();
+  return `<div class="nav">
+    ${cur > 0 ? '<button class="btn-b" onclick="go(-1)">← Voltar</button>' : ''}
+    ${cur < STEPS.length - 1 ? `<button class="btn-m" onclick="go(1)">Avançar →</button>` : ''}
+  </div>`;
+}
+
+function render() {
+  const card = document.getElementById('card');
+  const s = STEPS[cur];
+  const d = s.data;
+  const a = getAcc();
+  document.documentElement.style.setProperty('--acc', a);
+
+  if (s.type === 'hero') {
+    const pa = d.accent || a;
+    const ei = d.showEvent && (d.eventDate || d.eventLocal || d.eventVagas || d.eventDuration)
+      ? `<div class="event-info">
+          ${d.eventDate ? `<div class="ei-row"><span class="ei-icon">📅</span><span>${d.eventDate}</span></div>` : ''}
+          ${d.eventLocal ? `<div class="ei-row"><span class="ei-icon">📍</span><span>${d.eventLocal}</span></div>` : ''}
+          ${d.eventVagas ? `<div class="ei-row"><span class="ei-icon">🎯</span><span>${d.eventVagas}</span></div>` : ''}
+          ${d.eventDuration ? `<div class="ei-row"><span class="ei-icon">⏱️</span><span>${d.eventDuration}</span></div>` : ''}
+        </div>` : '';
+    card.innerHTML = `<div class="hero-wrap">
+      ${d.tag ? `<span class="htag" style="background:${pa}22;color:${pa};border:1px solid ${pa}44">${d.tag}</span>` : ''}
+      <div class="hheadline">${(d.headline||'').replace(/\n/g,'<br>')}</div>
+      <div class="hsub">${d.sub||''}</div>
+      ${ei}
+      <button class="hcta" style="background:${pa}" onclick="go(1)">${d.cta||'Começar →'}</button>
+      ${d.proof ? `<div class="hproof">${d.proof}</div>` : ''}
+    </div>`;
+
+  } else if (s.type === 'question') {
+    const total = STEPS.length;
+    card.innerHTML = `
+      <div class="prog"><div class="pbar" style="width:${Math.round((cur+1)/total*100)}%"></div></div>
+      <div class="qwrap">
+        <div class="qtext">${d.question||''}</div>
+        ${(d.options||[]).map(o => `<button class="opt" onclick="go(1)">${o}</button>`).join('')}
+      </div>`;
+
+  } else if (s.type === 'vsl') {
+    card.innerHTML = `<div class="vsl-wrap">
+      <div class="vsl-frame">
+        ${d.url
+          ? `<iframe src="${d.url}" allow="autoplay;fullscreen;picture-in-picture"></iframe>`
+          : `<div class="vsl-ph">▶</div>`}
+      </div>
+      ${d.title ? `<div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:6px">${d.title}</div>` : ''}
+      ${d.desc ? `<div style="font-size:13px;color:#666;line-height:1.6;margin-bottom:14px">${d.desc}</div>` : ''}
+      ${navHtml()}
+    </div>`;
+
+  } else if (s.type === 'proof') {
+    card.innerHTML = `<div class="proof-wrap">
+      ${d.title ? `<div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:14px">${d.title}</div>` : ''}
+      <div class="proof-grid">
+        ${(d.proofs||[]).map(p => `<div class="proof-card">
+          ${p.url
+            ? `<img class="proof-img" src="${p.url}" onerror="this.outerHTML='<div class=proof-img-ph>imagem</div>'" />`
+            : `<div class="proof-img-ph">imagem</div>`}
+          ${p.leg ? `<div class="proof-leg">${p.leg}</div>` : ''}
+        </div>`).join('')}
+      </div>
+      ${navHtml()}
+    </div>`;
+
+  } else if (s.type === 'copy') {
+    card.innerHTML = `<div class="copy-wrap">
+      ${d.title ? `<div class="copy-title">${d.title}</div>` : ''}
+      ${d.body ? `<div class="copy-body">${d.body}</div>` : ''}
+      ${d.checklist?.length ? `<ul class="checklist">${d.checklist.map(c=>`<li>${c}</li>`).join('')}</ul>` : ''}
+      ${navHtml()}
+    </div>`;
+
+  } else if (s.type === 'capture') {
+    card.innerHTML = `<div class="lead-wrap">
+      <div class="lead-title">${d.title||''}</div>
+      <div class="lead-sub">${d.sub||''}</div>
+      ${d.fields?.name ? `<div class="field"><label>Nome completo</label><input type="text" id="fn" placeholder="Seu nome completo"></div>` : ''}
+      ${d.fields?.whatsapp ? `<div class="field"><label>WhatsApp</label><input type="tel" id="fw" placeholder="(11) 9 0000-0000"></div>` : ''}
+      ${d.fields?.email ? `<div class="field"><label>E-mail</label><input type="email" id="fe" placeholder="seu@email.com"></div>` : ''}
+      ${d.fields?.instagram ? `<div class="field"><label>Instagram</label><input type="text" id="fi" placeholder="@usuario"></div>` : ''}
+      <button class="btn-m" style="width:100%;margin-top:6px;background:${a}" onclick="submitLead()">Ver meu resultado →</button>
+    </div>`;
+
+  } else if (s.type === 'pitch') {
+    const pa = d.accent || a;
+    card.innerHTML = `<div class="pitch-wrap">
+      ${d.urgency ? `<div class="urgency" style="background:${pa}22;color:${pa};border:0.5px solid ${pa}44">${d.urgency}</div>` : ''}
+      <div class="countdown">
+        <div class="cd-label">Oferta expira em</div>
+        <div class="cd-nums">
+          <div class="cd-num"><div class="cd-val" id="cdh">08</div><div class="cd-unit">horas</div></div>
+          <div class="cd-num"><div class="cd-val" id="cdm">42</div><div class="cd-unit">min</div></div>
+          <div class="cd-num"><div class="cd-val" id="cds">17</div><div class="cd-unit">seg</div></div>
+        </div>
+      </div>
+      <div class="offer-grid">
+        ${(d.offers||[]).map(o => `<div class="offer-card${o.vip?' vip':''}">
+          <div class="oc-label" style="color:${o.vip?'#F59E0B':'#555'}">${o.label||''}</div>
+          ${o.oldPrice ? `<div class="oc-old">${o.oldPrice}</div>` : ''}
+          <div class="oc-price">${o.price||''}</div>
+          <button class="oc-btn" style="background:${o.vip?'#F59E0B':pa}"
+            onclick="${o.url ? `window.open('${o.url}','_blank')` : ''}">${o.cta||'Comprar'}</button>
+        </div>`).join('')}
+      </div>
+      ${cur > 0 ? `<button class="btn-b" onclick="go(-1)" style="width:100%;margin-top:4px">← Voltar</button>` : ''}
+    </div>`;
+    startCD();
+    if (INTEG.pixelId && window.fbq) fbq('track', 'CompleteRegistration');
+    if (INTEG.webhookOn.result) sendWebhook(leadData, 'pitch', 0);
+
+  } else if (s.type === 'mentor') {
+    card.innerHTML = `<div class="mentor-wrap">
+      ${d.foto
+        ? `<img class="mentor-img" src="${d.foto}" onerror="this.outerHTML='<div class=mentor-img-ph>👤</div>'" />`
+        : `<div class="mentor-img-ph">👤</div>`}
+      <div class="mentor-name">${d.name||''}</div>
+      <div class="mentor-bio">${d.bio||''}</div>
+      <div class="stats-grid">
+        ${(d.stats||[]).map(st => `<div class="stat-card">
+          <div class="stat-val">${st.val}</div>
+          <div class="stat-label">${st.label}</div>
+        </div>`).join('')}
+      </div>
+      ${d.quote ? `<div class="quote-box">"${d.quote}"</div>` : ''}
+      ${navHtml()}
+    </div>`;
+
+  } else if (s.type === 'image') {
+    card.innerHTML = `<div class="image-wrap">
+      ${d.title ? `<div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:10px">${d.title}</div>` : ''}
+      ${d.url
+        ? `<img class="image-full" src="${d.url}" onerror="this.outerHTML='<div class=image-ph>imagem não encontrada</div>'" />`
+        : `<div class="image-ph">URL da imagem</div>`}
+      ${d.caption ? `<div style="font-size:13px;color:#555;line-height:1.5;margin-bottom:12px">${d.caption}</div>` : ''}
+      ${navHtml()}
+    </div>`;
+
+  } else if (s.type === 'inaction') {
+    card.innerHTML = `<div class="ia-wrap">
+      ${d.title ? `<div class="ia-title">${d.title}</div>` : ''}
+      <div class="ia-grid">
+        <div class="ia-card"><div class="ia-val">${d.weekly||'—'}</div><div class="ia-label">Por semana</div></div>
+        <div class="ia-card"><div class="ia-val">${d.monthly||'—'}</div><div class="ia-label">Por mês</div></div>
+        <div class="ia-card"><div class="ia-val">${d.quarterly||'—'}</div><div class="ia-label">Por trimestre</div></div>
+      </div>
+      ${d.reframe ? `<div class="reframe">${d.reframe}</div>` : ''}
+      ${navHtml()}
+    </div>`;
+  }
+}
+
+function submitLead() {
+  const ld = {};
+  const fn = document.getElementById('fn'); if (fn) ld.nome = fn.value;
+  const fw = document.getElementById('fw'); if (fw) ld.whatsapp = fw.value;
+  const fe = document.getElementById('fe'); if (fe) ld.email = fe.value;
+  const fi = document.getElementById('fi'); if (fi) ld.instagram = fi.value;
+  leadData = ld;
+  if (INTEG.pixelId && window.fbq) fbq('track', 'Lead');
+  if (INTEG.webhookOn.lead) sendWebhook(ld, '', 0);
+  go(1);
+}
+
+let cdInterval = null;
+function startCD() {
+  if (cdInterval) clearInterval(cdInterval);
+  let t = 8 * 3600 + 42 * 60 + 17;
+  cdInterval = setInterval(() => {
+    if (t <= 0) { clearInterval(cdInterval); return; }
+    t--;
+    const h = document.getElementById('cdh');
+    const m = document.getElementById('cdm');
+    const s = document.getElementById('cds');
+    if (h) h.textContent = String(Math.floor(t / 3600)).padStart(2, '0');
+    if (m) m.textContent = String(Math.floor((t % 3600) / 60)).padStart(2, '0');
+    if (s) s.textContent = String(t % 60).padStart(2, '0');
+  }, 1000);
+}
+
+render();
+</script>
+</body>
+</html>
